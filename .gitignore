@@ -30,3 +30,10 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Paydesk ###
+target/
+uploads/
+docker.env
+*.env
+*.bak
