@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
+import org.springframework.http.CacheControl;
+import java.time.Duration;
 
 import java.io.IOException;
 import java.util.Map;
@@ -132,7 +134,7 @@ public class EmployeePhotoController {
 
             return ResponseEntity.ok()
                     .contentType(mediaType)
-                    .header("Cache-Control", "no-store")
+                    .cacheControl(CacheControl.maxAge(Duration.ofDays(7)).cachePrivate())
                     .body(photo);
 
         } catch (EmployeeNotFoundException exception) {
