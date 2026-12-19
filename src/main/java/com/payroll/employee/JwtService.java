@@ -4,6 +4,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import java.time.Instant;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
@@ -49,6 +50,16 @@ public class JwtService
                 .parseSignedClaims(token)
                 .getPayload()
                 .getSubject();
+    }
+
+    public Instant extractIssuedAt(String token) {
+        Date issuedAt = Jwts.parser()
+                .verifyWith(getSigningKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getIssuedAt();
+        return issuedAt == null ? Instant.EPOCH : issuedAt.toInstant();
     }
 
     public boolean isTokenValid(String token, String username)

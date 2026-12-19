@@ -2,6 +2,8 @@ package com.payroll.employee;
 
 import com.payroll.employee.model.Employee;
 import jakarta.persistence.*;
+import java.time.Instant;
+
 
 
 @Entity
@@ -56,6 +58,16 @@ public class User
 
     public void setEmployee(Employee employee) {
         this.employee = employee;
+    }
+
+    private Instant passwordChangedAt;
+
+    public Instant getPasswordChangedAt() {
+        return passwordChangedAt;
+    }
+
+    public void setPasswordChangedAt(Instant passwordChangedAt) {
+        this.passwordChangedAt = passwordChangedAt;
     }
 
     @Column(nullable = false)

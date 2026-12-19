@@ -14,6 +14,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import java.time.Instant;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -50,7 +51,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             .findByUsername(username)
                             .orElse(null);
 
-                    if (account != null) {
+                    if (account != null && !issuedBeforePasswordChange(token, account)) {
 
                         String role = account.getRole();
 
@@ -95,5 +96,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         }
         filterChain.doFilter(request, response);
+
+
     }
+    private boolean issuedBeforePasswordChange(String token, User account) {
+        Instant changedAt = account.getPasswordChangedAt();
+        if (changedAt == null) {
+            return false;
+        }
+        return jwtService.extractIssuedAt(token).isBefore(changedAt);
+    }
+
 }
