@@ -86,4 +86,28 @@ public class AdminUserController {
                 )
         );
     }
+
+    @PostMapping("/{employeeId}/password")
+    public ResponseEntity<?> resetPassword(
+            @PathVariable int employeeId,
+            @RequestBody ResetPasswordRequest request) {
+
+        if (request == null
+                || request.newPassword() == null
+                || request.newPassword().isBlank()
+                || request.newPassword().length() < 8) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("error", "Password must be at least 8 characters."));
+        }
+
+        User user = userRepository.findByEmployee_Id(employeeId).orElse(null);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+                    Map.of("error", "This employee has no login account"));
+        }
+
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+        return ResponseEntity.noContent().build();
+    }
 }

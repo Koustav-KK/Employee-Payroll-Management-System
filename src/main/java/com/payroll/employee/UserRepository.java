@@ -9,6 +9,7 @@ public interface UserRepository extends JpaRepository<User, Long>
 {
         Optional<User> findByUsername(String username);
         boolean existsByEmployee_Id(int employeeId);
+        Optional<User> findByEmployee_Id(int employeeId);
 
 }
 
