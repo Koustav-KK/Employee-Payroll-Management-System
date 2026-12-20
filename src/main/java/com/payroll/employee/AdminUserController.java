@@ -18,15 +18,18 @@ public class AdminUserController {
     private final UserRepository userRepository;
     private final EmployeeRepository employeeRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuditService auditService;
 
     public AdminUserController(
             UserRepository userRepository,
             EmployeeRepository employeeRepository,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            AuditService auditService) {
 
         this.userRepository = userRepository;
         this.employeeRepository = employeeRepository;
         this.passwordEncoder = passwordEncoder;
+        this.auditService = auditService;
     }
 
     @PostMapping
@@ -79,6 +82,9 @@ public class AdminUserController {
 
         User savedUser = userRepository.save(user);
 
+        auditService.record(AuditAction.LOGIN_CREATED, "EMPLOYEE", employee.getId(),
+                "Username: " + savedUser.getUsername());
+
         return ResponseEntity.status(HttpStatus.CREATED).body(
                 Map.of(
                         "message", "Employee account created successfully",
@@ -111,6 +117,8 @@ public class AdminUserController {
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         user.setPasswordChangedAt(Instant.now().truncatedTo(ChronoUnit.SECONDS));
         userRepository.save(user);
+        auditService.record(AuditAction.PASSWORD_RESET, "EMPLOYEE", employeeId,
+                "Login: " + user.getUsername());
         return ResponseEntity.noContent().build();
     }
 }

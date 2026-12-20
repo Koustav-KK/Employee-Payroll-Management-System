@@ -14,14 +14,16 @@ import java.util.List;
 public class PayrollService {
     private final PayrollRepository payrollRepository;
     private final EmployeeService employeeService;
+    private final AuditService auditService;
 
     public PayrollService(
             PayrollRepository payrollRepository,
-            EmployeeService employeeService) {
+            EmployeeService employeeService,
+            AuditService auditService) {
 
         this.payrollRepository = payrollRepository;
         this.employeeService = employeeService;
-
+        this.auditService = auditService;
     }
 
     @Transactional
@@ -67,6 +69,9 @@ public class PayrollService {
 
             processedPayrolls.add(payrollRepository.save(payroll));
         }
+        auditService.record(AuditAction.PAYROLL_PROCESSED, "PAYROLL",
+                String.format("%d-%02d", year, month),
+                processedPayrolls.size() + " new payroll records");
         return processedPayrolls;
     }
 

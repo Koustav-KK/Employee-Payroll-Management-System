@@ -14,10 +14,14 @@ public class AccountController {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuditService auditService;
 
-    public AccountController(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public AccountController(UserRepository userRepository,
+                             PasswordEncoder passwordEncoder,
+                             AuditService auditService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.auditService = auditService;
     }
     @PostMapping("/password")
     public ResponseEntity<?> changePassword(
@@ -50,6 +54,7 @@ public class AccountController {
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         user.setPasswordChangedAt(Instant.now().truncatedTo(ChronoUnit.SECONDS));
         userRepository.save(user);
+        auditService.record(AuditAction.PASSWORD_CHANGED, "USER", user.getUsername(), null);
         return ResponseEntity.noContent().build();
     }
 }

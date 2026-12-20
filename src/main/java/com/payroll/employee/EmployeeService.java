@@ -10,6 +10,7 @@ import com.payroll.employee.model.Intern;
 import com.payroll.employee.repository.EmployeeRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.math.RoundingMode;
 
 import java.util.List;
 import java.math.BigDecimal;
@@ -19,14 +20,25 @@ public class EmployeeService
 {
     private static final Logger logger =
             LoggerFactory.getLogger(EmployeeService.class);
-    private final EmployeeRepository employeeRepository;
 
-    public EmployeeService(EmployeeRepository employeeRepository)
+    private final EmployeeRepository employeeRepository;
+    private final AuditService auditService;
+
+    public EmployeeService(EmployeeRepository employeeRepository, AuditService auditService)
     {
         this.employeeRepository = employeeRepository;
+        this.auditService = auditService;
     }
 
     public Employee createEmployee(EmployeeRequest request)
+    {
+        Employee created = buildAndSave(request);
+        auditService.record(AuditAction.EMPLOYEE_CREATED, "EMPLOYEE", created.getId(),
+                created.getName() + " (" + request.getType() + ")");
+        return created;
+    }
+
+    private Employee buildAndSave(EmployeeRequest request)
     {
         if(employeeRepository.existsById(request.getId()))
         {
@@ -104,6 +116,7 @@ public class EmployeeService
         }
         throw new InvalidEmployeeException();
     }
+
     private void applyDetails(Employee employee, EmployeeRequest request)
     {
         employee.setEmail(request.getEmail());
@@ -122,7 +135,6 @@ public class EmployeeService
     {
         return employeeRepository.findByIdAndActiveTrue(id)
                 .orElseThrow(EmployeeNotFoundException::new);
-
     }
 
     public void deleteEmployee(int id)
@@ -132,6 +144,7 @@ public class EmployeeService
 
         employee.setActive(false);
         employeeRepository.save(employee);
+        auditService.record(AuditAction.EMPLOYEE_REMOVED, "EMPLOYEE", id, employee.getName());
 
         logger.info("Employee deactivated with ID: {}", id);
     }
@@ -141,11 +154,11 @@ public class EmployeeService
     {
         Employee employee = employeeRepository.findByIdAndActiveTrue(id)
                 .orElseThrow(EmployeeNotFoundException::new);
+        BigDecimal oldSalary = employee.getBaseSalary();
 
         if(request.getBaseSalary() < 0){
             throw new InvalidEmployeeException();
         }
-
 
         employee.setName(request.getName());
         employee.setBaseSalary(BigDecimal.valueOf(request.getBaseSalary()));
@@ -162,6 +175,13 @@ public class EmployeeService
             developer.setProjectsCompleted(request.getProjectsCompleted());
         }
 
+        String details = employee.getName();
+        if (oldSalary.compareTo(employee.getBaseSalary()) != 0) {
+            details += "; base salary " + money(oldSalary)
+                    + " -> " + money(employee.getBaseSalary());
+        }
+        auditService.record(AuditAction.EMPLOYEE_UPDATED, "EMPLOYEE", id, details);
+
         logger.info("Employee updated successfully with ID: {}", id);
 
         return employee;
@@ -172,6 +192,7 @@ public class EmployeeService
     {
         Employee employee = employeeRepository.findByIdAndActiveTrue(id)
                 .orElseThrow(EmployeeNotFoundException::new);
+        BigDecimal oldSalary = employee.getBaseSalary();
 
         if (request.getValue() < 0) {
             throw new InvalidEmployeeException();
@@ -184,7 +205,14 @@ public class EmployeeService
         } else {
             throw new InvalidEmployeeException();
         }
+
+        auditService.record(AuditAction.SALARY_RAISED, "EMPLOYEE", id,
+                "Base salary " + money(oldSalary) + " -> " + money(employee.getBaseSalary()));
+
         logger.info("Salary raised successfully for employee ID: {}", id);
         return employee;
+    }
+    private static String money(BigDecimal value) {
+        return value.setScale(2, RoundingMode.HALF_UP).toPlainString();
     }
 }

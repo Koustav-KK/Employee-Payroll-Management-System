@@ -21,12 +21,15 @@ public class EmployeePhotoController {
 
     private final EmployeePhotoService employeePhotoService;
     private final UserRepository userRepository;
+    private final AuditService auditService;
 
     public EmployeePhotoController(
             EmployeePhotoService employeePhotoService,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            AuditService auditService) {
         this.employeePhotoService = employeePhotoService;
         this.userRepository = userRepository;
+        this.auditService = auditService;
     }
 
     @PostMapping("/{employeeId}/photo")
@@ -67,6 +70,7 @@ public class EmployeePhotoController {
         try {
             String photoUrl =
                     employeePhotoService.uploadPhoto(employeeId, file);
+            auditService.record(AuditAction.PHOTO_CHANGED, "EMPLOYEE", employeeId, "Uploaded");
 
             return ResponseEntity.ok(Map.of(
                     "message", "Profile photo uploaded successfully",
@@ -181,6 +185,7 @@ public class EmployeePhotoController {
 
         try {
             employeePhotoService.deletePhoto(employeeId);
+            auditService.record(AuditAction.PHOTO_CHANGED, "EMPLOYEE", employeeId, "Removed");
             return ResponseEntity.noContent().build();
 
         } catch (EmployeeNotFoundException exception)
