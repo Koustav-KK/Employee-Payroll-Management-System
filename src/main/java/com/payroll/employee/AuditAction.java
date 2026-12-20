@@ -1,0 +1,15 @@
+package com.payroll.employee;
+
+public enum AuditAction {
+    LOGIN_SUCCESS,
+    LOGIN_FAILED,
+    LOGIN_CREATED,
+    PASSWORD_CHANGED,
+    PASSWORD_RESET,
+    EMPLOYEE_CREATED,
+    EMPLOYEE_UPDATED,
+    EMPLOYEE_REMOVED,
+    SALARY_RAISED,
+    PAYROLL_PROCESSED,
+    PHOTO_CHANGED
+}

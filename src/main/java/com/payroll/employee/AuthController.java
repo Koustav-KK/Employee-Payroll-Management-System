@@ -10,18 +10,20 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 @RestController
 @RequestMapping("/auth")
-
 public class AuthController {
     private final JwtService jwtService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuditService auditService;
 
     public AuthController(JwtService jwtService,
                           UserRepository userRepository,
-                          PasswordEncoder passwordEncoder) {
+                          PasswordEncoder passwordEncoder,
+                          AuditService auditService) {
         this.jwtService = jwtService;
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.auditService = auditService;
     }
 
     @PostMapping("/login")
@@ -33,14 +35,20 @@ public class AuthController {
         if (user == null ||
                 !passwordEncoder.matches(
                         request.getPassword(), user.getPassword())) {
+            auditService.recordAs(request.getUsername(), AuditAction.LOGIN_FAILED,
+                    user == null ? "Unknown username" : "Wrong password");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(new ErrorResponse("Wrong username or password"));
         }
 
         if (user.getEmployee() != null && !user.getEmployee().isActive()) {
+            auditService.recordAs(user.getUsername(), AuditAction.LOGIN_FAILED,
+                    "Account deactivated");
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(new ErrorResponse("This account has been deactivated"));
         }
+
+        auditService.recordAs(user.getUsername(), AuditAction.LOGIN_SUCCESS, null);
 
         String token = jwtService.generateToken(
                 user.getUsername(),
@@ -48,5 +56,4 @@ public class AuthController {
         );
         return ResponseEntity.ok(token);
     }
-
 }
