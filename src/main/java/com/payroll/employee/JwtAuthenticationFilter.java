@@ -15,6 +15,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.List;
 import java.time.Instant;
+import java.time.Duration;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -81,6 +82,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                         SecurityContextHolder.getContext()
                                 .setAuthentication(authentication);
+
+                        touchLastSeen(account);
                     }
                 }
             } catch (io.jsonwebtoken.JwtException |
@@ -98,6 +101,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
 
 
+    }
+    private void touchLastSeen(User account) {
+        Instant now = Instant.now();
+        Instant last = account.getLastSeenAt();
+        if (last == null || last.isBefore(now.minus(Duration.ofMinutes(5)))) {
+            try {
+                userRepository.touchLastSeen(account.getId(), now);
+            } catch (Exception e) {
+                System.err.println("Could not update last seen: " + e.getMessage());
+            }
+        }
     }
     private boolean issuedBeforePasswordChange(String token, User account) {
         Instant changedAt = account.getPasswordChangedAt();

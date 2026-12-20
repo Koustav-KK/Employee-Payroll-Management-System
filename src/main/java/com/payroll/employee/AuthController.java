@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import java.time.Instant;
 
 @RestController
 @RequestMapping("/auth")
@@ -47,6 +48,11 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(new ErrorResponse("This account has been deactivated"));
         }
+
+        Instant now = Instant.now();
+        user.setLastLoginAt(now);
+        user.setLastSeenAt(now);
+        userRepository.save(user);
 
         auditService.recordAs(user.getUsername(), AuditAction.LOGIN_SUCCESS, null);
 

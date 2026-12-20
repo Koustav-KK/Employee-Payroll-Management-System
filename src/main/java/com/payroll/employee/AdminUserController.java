@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 
 import java.util.Map;
 
@@ -120,5 +121,19 @@ public class AdminUserController {
         auditService.record(AuditAction.PASSWORD_RESET, "EMPLOYEE", employeeId,
                 "Login: " + user.getUsername());
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/employee/{employeeId}")
+    public Map<String, Object> loginInfo(@PathVariable int employeeId) {
+        User user = userRepository.findByEmployee_Id(employeeId).orElse(null);
+        if (user == null) {
+            return Map.of("hasLogin", false);
+        }
+        Map<String, Object> info = new HashMap<>();
+        info.put("hasLogin", true);
+        info.put("username", user.getUsername());
+        info.put("lastLoginAt", user.getLastLoginAt());
+        info.put("lastSeenAt", user.getLastSeenAt());
+        return info;
     }
 }

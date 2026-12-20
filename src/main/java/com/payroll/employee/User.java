@@ -70,6 +70,15 @@ public class User
         this.passwordChangedAt = passwordChangedAt;
     }
 
+    private Instant lastLoginAt;
+    private Instant lastSeenAt;
+
+    public Instant getLastLoginAt() { return lastLoginAt; }
+    public void setLastLoginAt(Instant lastLoginAt) { this.lastLoginAt = lastLoginAt; }
+
+    public Instant getLastSeenAt() { return lastSeenAt; }
+    public void setLastSeenAt(Instant lastSeenAt) { this.lastSeenAt = lastSeenAt; }
+
     @Column(nullable = false)
  private String role;
 
