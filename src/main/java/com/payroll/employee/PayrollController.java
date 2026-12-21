@@ -49,11 +49,7 @@ public class PayrollController {
             );
         }
 
-        boolean isAdmin = authentication.getAuthorities().stream()
-                .anyMatch(authority ->
-                        authority.getAuthority().equals("ROLE_ADMIN"));
-
-        if (!isAdmin &&
+        if (!Roles.has(authentication, "ADMIN", "HR", "FINANCE") &&
                 (user.getEmployee() == null ||
                         user.getEmployee().getId() != employeeId)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new ErrorResponse("You can only view your own payroll history"));

@@ -46,11 +46,7 @@ public class PayslipController {
                     body(new ErrorResponse("User account not found"));
         }
 
-        boolean isAdmin = authentication.getAuthorities().stream()
-                .anyMatch(authority ->
-                        authority.getAuthority().equals("ROLE_ADMIN"));
-
-        if (!isAdmin &&
+        if (!Roles.has(authentication, "ADMIN", "HR", "FINANCE") &&
                 (user.getEmployee() == null ||
                         user.getEmployee().getId() !=
                                 payroll.getEmployee().getId())) {

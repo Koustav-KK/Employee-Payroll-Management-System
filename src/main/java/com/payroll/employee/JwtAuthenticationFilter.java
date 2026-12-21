@@ -56,8 +56,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                         String role = account.getRole();
 
-                        if (!role.equals("ADMIN")
-                                && !role.equals("EMPLOYEE")) {
+                        if (!Roles.ALL.contains(role)) {
                             response.sendError(
                                     HttpServletResponse.SC_UNAUTHORIZED,
                                     "Invalid account role"
