@@ -2,6 +2,7 @@ package com.payroll.employee;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import org.hibernate.annotations.Nationalized;
 
 @Entity
 @Table(name = "audit_log",
@@ -28,11 +29,12 @@ public class AuditLog {
     @Column(length = 30)
     private String targetId;
 
-    @Column(length = 500)
-    private String details;
-
     @Column(length = 64)
     private String ipAddress;
+
+    @Nationalized
+    @Column(length = 500)
+    private String details;
 
     protected AuditLog() {
     }
