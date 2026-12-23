@@ -1,5 +1,5 @@
 # ---------- Build stage: compile with Maven ----------
-FROM maven:3.9-eclipse-temurin-26-alpine AS build
+FROM maven:3.9-eclipse-temurin-25-alpine AS build
 WORKDIR /app
 
 COPY pom.xml .
@@ -9,7 +9,7 @@ COPY src ./src
 RUN mvn -B -q package -DskipTests
 
 # ---------- Run stage: only the JRE + the jar ----------
-FROM eclipse-temurin:26-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 COPY --from=build /app/target/*.jar app.jar
